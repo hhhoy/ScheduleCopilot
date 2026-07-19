@@ -18,9 +18,23 @@
 
 ### 开发背景与目的
 
-在日常工作与生活中，日程管理是一项高频刚需。传统的日历工具（如手机自带日历、Google Calendar）虽然功能成熟，但存在一个核心痛点——**日程创建成本高**：用户需要打开应用、点击新建、逐项填写标题、日期、时间、类型等字段，操作路径冗长。对于日程频繁变动的用户（如项目经理、自由职业者、学生），这种手动操作效率低下。
+## 开发背景
+在日常学习、工作与生活中，个人日程规划是高频需求，但传统记事工具存在明显短板：
+1. 纯手动记录效率低：需要手动逐条填写待办事项、拆分时间节点，繁杂规划耗费大量时间；
+2. 视图单一，数据无统计：多数记事本仅支持简单列表，缺少日历可视化、任务完成度统计，无法直观复盘时间分配；
+3. 缺少智能辅助：无法根据自然语言需求自动生成合理日程安排，不具备智能规划能力。
 
-ScheduleCopilot 正是为了解决这一痛点而设计。它接入大语言模型（通义千问 Qwen-Turbo），允许用户通过**自然语言对话**直接创建、查询、修改和删除日程。用户只需说出"下周三下午3点安排团队会议，需要1小时"，AI 即可自动解析意图、检测时间冲突、生成日程并持久化存储，将操作路径从 5-8 步压缩为 1 步。
+同时，当下大语言模型技术成熟，能够解析人类自然语言、自动拆分任务、分配合理时段，刚好可以解决人工规划繁琐的痛点。基于此，我开发了一套前后端分离的轻量化AI日程管理系统 ScheduleCopilot，将大模型对话能力与传统日程管理工具结合，兼顾智能生成、多视图管理、数据统计三大核心需求。
+
+## 开发目的
+1. **解决个人日程规划痛点**
+依托大模型对话功能，输入碎片化需求即可自动生成结构化日程，省去手动编排时间的流程；同时提供列表、日历双视图，搭配数据仪表盘直观查看任务完成情况，优化时间管理体验。
+2. **技术实践学习**
+以真实业务场景完成前后端分离全流程开发，实践前端可视化页面搭建、后端大模型接口转发、数据库持久化存储、接口统一封装等技术，完整落地AI应用开发流程，沉淀可复用的项目模板。
+3. **轻量化本地部署，降低使用门槛**
+项目无需依赖线上云服务，本地启动前后端即可完整运行，数据本地存储，无需担心隐私日程数据上传第三方平台；代码已完成隐私脱敏，开源后其他开发者可快速替换自有API密钥进行二次使用、二次开发。
+4. **开源分享交流**
+整理干净无冗余提交记录的完整工程，开源供在校学生、开发人员参考学习，支持他人提交建议与代码优化，共同完善AI日程类工具的功能设计。
 
 ### 整体功能概述
 
@@ -32,13 +46,6 @@ ScheduleCopilot 正是为了解决这一痛点而设计。它接入大语言模�
 | 数据仪表盘 | 完成率、类型分布、周趋势、热力图、AI 采纳率统计 |
 | 通知系统 | 当日提醒、逾期告警、冲突检测、AI 建议推送 |
 | 用户系统 | 注册/登录、Token 认证、资料编辑 |
-
-### 适合人群
-
-- 日程变动频繁、追求效率的职场人士
-- 需要直观月度视图规划时间的项目管理人
-- 希望用自然语言而非表单操作的技术用户
-- 需要本地化部署、数据自主可控的个人或小团队
 
 ---
 
@@ -61,7 +68,7 @@ ScheduleCopilot/
 │       │   ├── mapper/                   # MyBatis-Plus 数据访问层（5 个 Mapper）
 │       │   └── service/                  # 业务逻辑层（7 个 Service）
 │       └── resources/
-│           ├── application.yml           # 主配置文件（已脱敏，使用占位符）
+│           ├── application.yml           # 主配置文件
 │           └── db/                       # SQL 初始化脚本
 │
 ├── frontend/                             # 前端 Vue 3 项目
@@ -233,13 +240,13 @@ npm run dev
 
 ### 5.5 环境变量配置说明
 
-项目已对全部敏感信息完成脱敏处理，代码中不存在任何真实凭证。部署前必须编辑 `backend/src/main/resources/application.yml`，将以下配置项替换为你的个人凭证：
+项目部署前编辑 `backend/src/main/resources/application.yml`，将以下配置项替换为你的个人凭证：
 
 ```yaml
 # ====================  数据库配置  ====================
 spring:
   datasource:
-    # 数据库连接地址（默认本地 3306 端口，无需修改）
+    # 数据库连接地址（默认本地 3306 端口）
     url: jdbc:mysql://localhost:3306/schedule_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     # 数据库用户名，替换为你的 MySQL 用户名
     username: DB_USER
@@ -260,7 +267,7 @@ qwen:
   # 获取方式：登录阿里云百炼平台 https://bailian.console.aliyun.com/
   # 进入"API-KEY 管理"页面创建并复制
   api-key: ${QWEN_API_KEY:QWEN_API_KEY_PLACEHOLDER}
-  # 模型名称（默认 qwen-turbo，可按需切换为 qwen-plus / qwen-max）
+  # 模型名称（默认 qwen-turbo）
   model: qwen-turbo
   # API 接口地址（无需修改）
   url: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
@@ -410,6 +417,5 @@ echo -n "your-32-byte-secret-string" | base64
 
 **ScheduleCopilot** · Made with Hoy
 
-[Report Bug](https://github.com/your-repo/ScheduleCopilot/issues) · [Request Feature](https://github.com/your-repo/ScheduleCopilot/issues)
 
 </div>
